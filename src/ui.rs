@@ -131,7 +131,7 @@ pub fn build_ui(app: &adw::Application) {
 
     window.init_layer_shell();
     window.set_layer(Layer::Overlay);
-    window.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::Exclusive);
+    window.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
 
     match position {
         "top" => {
@@ -267,6 +267,18 @@ pub fn build_ui(app: &adw::Application) {
     // İlk yükleme
     refresh_stack();
 
+    // Dosya değişikliğini izle (daemon yeni içerik eklediğinde güncelle)
+    let daily_path = std::path::PathBuf::from("/tmp/panox-daily.json");
+    let file = gtk::gio::File::for_path(&daily_path);
+    if let Ok(monitor) = file.monitor_file(gtk::gio::FileMonitorFlags::NONE, gtk::gio::Cancellable::NONE) {
+        let refresh_on_change = refresh_stack.clone();
+        monitor.connect_changed(move |_, _, _, _| {
+            refresh_on_change();
+        });
+        // Monitor'ü uygulama kapanana kadar canlı tut
+        std::mem::forget(monitor);
+    }
+
     // Clear butonu
     let clear_btn = gtk::Button::with_label(&tr("clear"));
     clear_btn.add_css_class("destructive-action");
@@ -383,19 +395,30 @@ fn create_card_with_refresh(
         card.add_css_class("card-pinned");
     }
 
-    let preview: String = item.content.chars().take(100).collect();
-    let preview = if item.content.len() > 100 {
-        format!("{}...", preview)
-    } else {
-        preview
-    };
+    let is_image = item.content_type == "image";
 
-    let content_label = gtk::Label::new(Some(&preview));
-    content_label.set_wrap(true);
-    content_label.set_xalign(0.0);
-    content_label.set_max_width_chars(30);
-    content_label.add_css_class("card-content");
-    card.append(&content_label);
+    if is_image {
+        // Resim göster
+        let picture = gtk::Picture::for_filename(&item.content);
+        picture.set_can_shrink(true);
+        picture.set_size_request(120, 80);
+        card.append(&picture);
+    } else {
+        // Text göster
+        let preview: String = item.content.chars().take(100).collect();
+        let preview = if item.content.len() > 100 {
+            format!("{}...", preview)
+        } else {
+            preview
+        };
+
+        let content_label = gtk::Label::new(Some(&preview));
+        content_label.set_wrap(true);
+        content_label.set_xalign(0.0);
+        content_label.set_max_width_chars(30);
+        content_label.add_css_class("card-content");
+        card.append(&content_label);
+    }
 
     let time_str = item.timestamp.format("%H:%M").to_string();
     let time_label = gtk::Label::new(Some(&time_str));
@@ -443,9 +466,14 @@ fn create_card_with_refresh(
     // Tıklayınca kopyala ve kapat
     let gesture = gtk::GestureClick::new();
     let content = item.content.clone();
+    let content_type = item.content_type.clone();
     let window_clone = window.clone();
     gesture.connect_released(move |_, _, _, _| {
-        clipboard::copy(&content);
+        if content_type == "image" {
+            clipboard::copy_image(&content);
+        } else {
+            clipboard::copy(&content);
+        }
         window_clone.close();
     });
     card.add_controller(gesture);
