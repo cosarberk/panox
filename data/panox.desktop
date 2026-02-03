@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Panox
+Comment=Modern clipboard manager for Wayland
+Comment[tr]=Wayland için modern pano yöneticisi
+Exec=panox
+Icon=panox
+Terminal=false
+Type=Application
+Categories=Utility;GTK;
+Keywords=clipboard;paste;copy;history;pano;
+StartupNotify=false

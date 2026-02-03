@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Panox Daemon
+Comment=Clipboard monitoring daemon for Panox
+Comment[tr]=Panox için pano izleme servisi
+Exec=panox --daemon
+Icon=panox
+Terminal=false
+Type=Application
+Categories=Utility;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel

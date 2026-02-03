@@ -1,0 +1,19 @@
+Source: panox
+Section: utils
+Priority: optional
+Maintainer: Berk COŞAR <lookmainpoint@gmail.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, libgtk-4-dev, libadwaita-1-dev, libgtk4-layer-shell-dev
+Standards-Version: 4.6.0
+Homepage: https://github.com/cosarberk/panox
+
+Package: panox
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, libgtk-4-1, libadwaita-1-0, libgtk4-layer-shell0, wl-clipboard
+Description: Modern clipboard manager for Wayland
+ Panox is a modern, visual clipboard manager designed for
+ Wayland compositors. Features include:
+  - Clipboard history with visual cards
+  - Favorites (persistent) and daily (RAM-only) items
+  - Multiple themes (system, dark, light)
+  - Configurable position and appearance
+  - Turkish and English language support

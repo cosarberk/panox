@@ -1,0 +1,14 @@
+[Unit]
+Description=Panox Clipboard Daemon
+Documentation=https://github.com/cosarberk/panox
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/panox --daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
