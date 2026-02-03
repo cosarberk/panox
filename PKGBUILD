@@ -7,13 +7,21 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/cosarberk/panox"
 license=('MIT')
 depends=('gtk4' 'libadwaita' 'gtk4-layer-shell' 'wl-clipboard')
-makedepends=('cargo')
-source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')
+makedepends=('cargo' 'git')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/cosarberk/panox/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4cffb9599513a2e0690b2a0f656e3985544a789f7639abfac2ea764095d4b2ce')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
 
 build() {
     cd "$pkgname-$pkgver"
-    cargo build --release --locked
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release --all-features
 }
 
 package() {
@@ -34,4 +42,7 @@ package() {
 
     # License
     install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    # README
+    install -Dm644 "README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }
